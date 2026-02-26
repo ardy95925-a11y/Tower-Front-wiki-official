@@ -1,0 +1,471 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600&family=Exo+2:wght@400;700&family=Orbitron:wght@400;700;900&family=Cinzel:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Uncial+Antiqua&family=Poiret+One&family=Philosopher:ital,wght@0,400;1,400&family=IM+Fell+English:ital@0;1&family=Russo+One&family=Comfortaa:wght@400;700&family=Quicksand:wght@400;600&family=Black+Ops+One&family=Josefin+Sans:wght@300;600&family=Raleway:wght@300;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Pacifico&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0f;
+  --panel: #12121a;
+  --border: #1e1e2e;
+  --text: #cccccc;
+  --accent: #4444ff;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* STARFIELD */
+#stars {
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse at 50% 0%, #1a1a3a 0%, #0a0a0f 60%);
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur) ease-in-out infinite;
+}
+@keyframes twinkle { 0%,100%{opacity:0.1} 50%{opacity:0.8} }
+
+/* LAYOUT */
+#app {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center;
+}
+
+/* HEADER */
+#header {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 8px;
+  border-bottom: 1px solid var(--border);
+}
+#logo {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 22px; font-weight: 700;
+  background: linear-gradient(135deg, #4466ff, #aa44ff, #ff44aa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+#roll-count {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px; color: #555577;
+  letter-spacing: 1px;
+}
+#inv-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 16px;
+  color: #8888aa;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; letter-spacing: 1px;
+  transition: all 0.2s;
+}
+#inv-btn:active { transform: scale(0.96); background: #1a1a2a; }
+
+/* MAIN ROLL AREA */
+#roll-area {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px; padding: 20px;
+  width: 100%;
+}
+
+/* RESULT DISPLAY */
+#result-container {
+  width: min(340px, 90vw);
+  height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+#result-bg {
+  position: absolute; inset: 0;
+  border-radius: 20px;
+  border: 1px solid #1e1e2e;
+  background: #0c0c14;
+  transition: all 0.4s ease;
+}
+#result-text {
+  position: relative; z-index: 2;
+  font-size: 42px; font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+  padding: 10px 20px;
+}
+#result-sub {
+  position: absolute; bottom: 20px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; letter-spacing: 2px;
+  color: #444466;
+  transition: color 0.4s;
+}
+
+/* SLOT MACHINE ROLL ANIMATION */
+#slot-strip {
+  position: absolute; z-index: 2;
+  width: 100%; text-align: center;
+  font-size: 42px; font-weight: 700;
+  display: none;
+}
+
+/* ROLL BUTTON */
+#roll-btn {
+  width: min(220px, 70vw);
+  height: 70px;
+  border-radius: 35px;
+  border: 2px solid #2a2a5a;
+  background: linear-gradient(180deg, #1a1a3a 0%, #0d0d22 100%);
+  color: #8888cc;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px; font-weight: 700;
+  letter-spacing: 3px;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: all 0.15s;
+  box-shadow: 0 0 30px rgba(68,68,255,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+#roll-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(68,68,255,0.1), transparent, rgba(170,68,255,0.1));
+  opacity: 0; transition: opacity 0.3s;
+}
+#roll-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: 0 0 50px rgba(100,100,255,0.3);
+}
+#roll-btn:active::before { opacity: 1; }
+#roll-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+#roll-btn.rolling { animation: btn-pulse 0.1s ease infinite alternate; }
+@keyframes btn-pulse { to { box-shadow: 0 0 60px rgba(100,100,255,0.4); } }
+
+/* RECENT ROLLS */
+#recent {
+  display: flex; gap: 8px;
+  height: 36px; align-items: center;
+  overflow: hidden;
+}
+.recent-chip {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255,255,255,0.08);
+  white-space: nowrap;
+  animation: chipIn 0.3s ease;
+}
+@keyframes chipIn { from { transform: translateX(-20px); opacity: 0; } }
+
+/* INVENTORY PANEL */
+#inv-panel {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  display: none; flex-direction: column;
+  animation: panelIn 0.25s ease;
+}
+#inv-panel.open { display: flex; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(20px); } }
+
+#inv-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 20px 12px;
+  border-bottom: 1px solid #1e1e2e;
+}
+#inv-title {
+  font-family: 'Cinzel', serif;
+  font-size: 18px; letter-spacing: 2px; color: #8888cc;
+}
+#inv-close {
+  background: #1a1a2a; border: 1px solid #2a2a3a;
+  border-radius: 8px; padding: 8px 16px;
+  color: #6666aa; font-family: 'Rajdhani', sans-serif;
+  font-size: 15px; cursor: pointer;
+}
+#inv-stats {
+  padding: 8px 20px;
+  font-size: 13px; color: #444466;
+  letter-spacing: 1px;
+}
+#inv-grid {
+  flex: 1; overflow-y: auto;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+/* INVENTORY CARD */
+.inv-card {
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: transform 0.15s;
+  min-height: 90px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+}
+.inv-card:active { transform: scale(0.96); }
+.card-name {
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 1px; line-height: 1.2;
+}
+.card-count {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px; color: rgba(255,255,255,0.35);
+  letter-spacing: 1px;
+}
+.card-chance {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px; color: rgba(255,255,255,0.25);
+}
+
+/* CARD OVERLAY EFFECTS */
+.card-shimmer::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+  background-size: 200% 200%;
+  animation: shimmer 2s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+.card-golden-shimmer::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 20%, rgba(255,200,0,0.2) 50%, transparent 80%);
+  background-size: 200% 200%;
+  animation: shimmer 1.5s linear infinite;
+}
+.card-ice-effect::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 20%, rgba(136,221,255,0.15) 50%, transparent 80%);
+  background-size: 200% 200%;
+  animation: shimmer 2.5s linear infinite;
+}
+.card-fire-shimmer::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(255,80,0,0.15), transparent);
+  background-size: 100% 200%;
+  animation: fireShimmer 1s linear infinite;
+}
+@keyframes fireShimmer { 0%{background-position:0 100%} 100%{background-position:0 -100%} }
+
+.card-star-shimmer::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,200,0.15), transparent 70%);
+  animation: starPulse 2s ease-in-out infinite;
+}
+@keyframes starPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+.card-ethereal-effect::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08), transparent);
+  animation: etherealPulse 3s ease-in-out infinite;
+}
+@keyframes etherealPulse { 0%,100%{transform:scale(1);opacity:0.5} 50%{transform:scale(1.05);opacity:1} }
+
+.card-divine-effect { animation: divineGlow 2s ease-in-out infinite alternate; }
+@keyframes divineGlow { from{box-shadow:0 0 10px rgba(255,255,200,0.3)} to{box-shadow:0 0 30px rgba(255,255,200,0.7)} }
+
+.card-rainbow-effect { animation: rainbowBorder 3s linear infinite; }
+@keyframes rainbowBorder { 0%{box-shadow:0 0 15px #ff0000} 17%{box-shadow:0 0 15px #ff8800} 33%{box-shadow:0 0 15px #ffff00} 50%{box-shadow:0 0 15px #00ff00} 67%{box-shadow:0 0 15px #0088ff} 83%{box-shadow:0 0 15px #aa00ff} 100%{box-shadow:0 0 15px #ff0000} }
+
+.card-neon-effect { animation: neonFlicker 3s ease-in-out infinite; }
+@keyframes neonFlicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:0.7} 94%{opacity:1} 96%{opacity:0.8} 97%{opacity:1} }
+
+.card-lightning-effect::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(170,170,255,0.03) 20px, rgba(170,170,255,0.03) 21px);
+  animation: lightningMove 0.5s linear infinite;
+}
+@keyframes lightningMove { to{background-position:30px 0} }
+
+.card-wave-effect::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(0,150,200,0.06) 15px, rgba(0,150,200,0.06) 16px);
+  animation: waveMove 1s linear infinite;
+}
+@keyframes waveMove { to{background-position:0 16px} }
+
+.card-galaxy-effect { animation: galaxySpin 4s linear infinite; }
+@keyframes galaxySpin { 0%{box-shadow:0 0 15px #ff66ff} 33%{box-shadow:0 0 20px #4444ff} 66%{box-shadow:0 0 15px #ff4488} 100%{box-shadow:0 0 15px #ff66ff} }
+
+.card-crystal-effect::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+  animation: crystalRefract 3s ease-in-out infinite;
+}
+@keyframes crystalRefract { 0%,100%{transform:translateX(-100%)} 50%{transform:translateX(100%)} }
+
+.card-mythic-effect { animation: mythicBurst 1.5s ease-in-out infinite; }
+@keyframes mythicBurst { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
+
+.card-supernova-effect { animation: supernovaGlow 1s ease-in-out infinite alternate; }
+@keyframes supernovaGlow { from{box-shadow:0 0 20px rgba(255,100,0,0.5)} to{box-shadow:0 0 40px rgba(255,200,0,0.8)} }
+
+.card-plasma-effect { animation: plasmaShift 2s linear infinite; }
+@keyframes plasmaShift { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+
+.card-shadow-effect::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(100,0,200,0.1), transparent 60%);
+  animation: shadowDrift 4s ease-in-out infinite;
+}
+@keyframes shadowDrift { 0%,100%{background-position:50% 0} 50%{background-position:50% 100%} }
+
+.card-antimatter-effect::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(255,255,255,0.15), transparent 50%);
+  animation: antimatterOrbit 3s linear infinite;
+}
+@keyframes antimatterOrbit {
+  0%{--x:50%;--y:0%} 25%{--x:100%;--y:50%} 50%{--x:50%;--y:100%} 75%{--x:0%;--y:50%} 100%{--x:50%;--y:0%}
+}
+
+/* RARITY TEXT ANIMATIONS */
+@keyframes pulse-green { 0%,100%{text-shadow:0 0 10px #44bb44} 50%{text-shadow:0 0 30px #44bb44,0 0 60px #44bb44} }
+@keyframes pulse-blue { 0%,100%{text-shadow:0 0 10px #4488ff} 50%{text-shadow:0 0 30px #4488ff,0 0 60px #4488ff} }
+@keyframes pulse-purple { 0%,100%{text-shadow:0 0 15px #aa44ff} 50%{text-shadow:0 0 40px #aa44ff,0 0 80px #aa44ff} }
+@keyframes golden-pulse { 0%,100%{text-shadow:0 0 20px #ffaa00} 50%{text-shadow:0 0 50px #ffaa00,0 0 100px #ffcc00} }
+@keyframes fire-pulse { 0%,100%{text-shadow:0 0 20px #ff4400} 50%{text-shadow:0 0 50px #ff4400,0 0 100px #ff8800} }
+@keyframes ice-shimmer { 0%,100%{text-shadow:0 0 15px #88ddff,0 0 30px rgba(136,221,255,0.5)} 50%{text-shadow:0 0 30px #ccffff,0 0 60px rgba(200,240,255,0.7)} }
+@keyframes celestial-glow { 0%,100%{text-shadow:0 0 20px #ffffaa,0 0 40px rgba(255,255,170,0.5)} 50%{text-shadow:0 0 50px #ffffff,0 0 100px rgba(255,255,220,0.8)} }
+@keyframes ethereal-pulse { 0%,100%{text-shadow:0 0 20px rgba(255,255,255,0.5)} 50%{text-shadow:0 0 60px rgba(255,255,255,0.9),0 0 100px rgba(255,255,255,0.5)} }
+@keyframes divine-radiance { 0%,100%{text-shadow:0 0 30px rgba(255,255,200,0.8),0 0 60px rgba(255,220,0,0.4)} 50%{text-shadow:0 0 70px #ffffff,0 0 130px rgba(255,220,0,0.6),0 0 200px rgba(255,200,0,0.3)} }
+@keyframes lightning { 0%,100%{text-shadow:0 0 10px #aaaaff} 10%,30%{text-shadow:0 0 40px #ffffff,0 0 80px #aaaaff} 20%{text-shadow:0 0 5px #6666cc} }
+@keyframes nature-grow { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+@keyframes wave { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@keyframes lava-pulse { 0%,100%{text-shadow:0 0 15px #ff5500,0 0 30px rgba(255,85,0,0.4)} 50%{text-shadow:0 0 40px #ff7700,0 0 80px rgba(255,119,0,0.6)} }
+@keyframes galaxy-spin { 0%{filter:hue-rotate(0deg) saturate(1)} 100%{filter:hue-rotate(360deg) saturate(1.2)} }
+@keyframes crystal-refract { 0%,100%{filter:brightness(1) saturate(1)} 50%{filter:brightness(1.3) saturate(1.2)} }
+@keyframes shadow-drift { 0%,100%{filter:brightness(0.8)} 50%{filter:brightness(1.2)} }
+@keyframes rainbow { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes toxic-pulse { 0%,100%{text-shadow:0 0 10px #99ff00} 50%{text-shadow:0 0 30px #99ff00,0 0 60px #66cc00} }
+@keyframes neon-flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:0.6} 94%{opacity:1} 97%{opacity:0.7} 98%{opacity:1} }
+@keyframes plasma-pulse { 0%{filter:hue-rotate(0deg) saturate(2)} 100%{filter:hue-rotate(360deg) saturate(2)} }
+@keyframes antimatter { 0%,100%{filter:invert(0)} 50%{filter:invert(0.2) brightness(1.5)} }
+@keyframes mythic-burst { 0%,100%{filter:saturate(1)} 50%{filter:saturate(2) brightness(1.2)} }
+
+/* SLOT SPIN ANIMATION */
+@keyframes slotSpin {
+  0% { transform: translateY(0); opacity: 1; }
+  20% { transform: translateY(-30px); opacity: 0; }
+  21% { transform: translateY(30px); opacity: 0; }
+  40% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(-30px); opacity: 0; }
+  61% { transform: translateY(30px); opacity: 0; }
+  80% { transform: translateY(0); opacity: 1; }
+}
+.spinning {
+  animation: slotSpin 0.18s ease-in-out;
+}
+
+/* FLASH OVERLAY */
+#flash {
+  position: fixed; inset: 0; z-index: 200;
+  pointer-events: none; opacity: 0;
+}
+
+/* INVENTORY EMPTY */
+#inv-empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 60px 20px;
+  color: #333355;
+  font-family: 'Cinzel', serif;
+  font-size: 16px; letter-spacing: 2px;
+}
+
+/* DETAIL MODAL */
+#detail-modal {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center; justify-content: center;
+  animation: panelIn 0.2s ease;
+}
+#detail-modal.open { display: flex; }
+#detail-card {
+  width: min(320px, 88vw);
+  border-radius: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 12px;
+  align-items: center;
+}
+#detail-name {
+  font-size: 36px; font-weight: 700;
+  letter-spacing: 2px; line-height: 1.2;
+}
+#detail-chance, #detail-count {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px; letter-spacing: 2px;
+  opacity: 0.5;
+}
+#detail-close {
+  margin-top: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; padding: 10px 28px;
+  color: rgba(255,255,255,0.6);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px; cursor: pointer;
+  letter-spacing: 1px;
+}
+
+/* LUCKY FLASH */
+#lucky-text {
+  position: fixed; z-index: 250;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 28px; font-weight: 700;
+  letter-spacing: 4px;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 0 40px currentColor;
+  white-space: nowrap;
+}
+.lucky-show { animation: luckyAnim 1.5s ease forwards; }
+@keyframes luckyAnim {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)}
+  20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+  60%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-60%)}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
